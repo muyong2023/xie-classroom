@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>谢老师的课堂 · 打印版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700;900&family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* ===== Print-specific overrides ===== */
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html, body {
+    background: #FBF7EF !important;
+  }
+
+  /* Disable sticky + animations */
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .site-header { position: static !important; }
+  .filter-panel { position: static !important; }
+
+  /* Hide overlay stuff */
+  .modal-overlay, .tweaks-panel, .ticker, .toast { display: none !important; }
+
+  /* Paper page wrapper */
+  .print-page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+  .print-page:last-child { page-break-after: auto; break-after: auto; }
+
+  /* Shrink container padding for tighter A4 layout */
+  .container, .wide {
+    max-width: 100% !important;
+    padding: 0 16mm !important;
+  }
+
+  /* Reduce section paddings */
+  .section { padding: 32px 0 !important; }
+  .section-sm { padding: 20px 0 !important; }
+  .hero { padding: 24px 0 40px !important; }
+  .site-footer { margin-top: 32px !important; padding: 40px 0 20px !important; }
+
+  /* Grids */
+  .course-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 16px !important; }
+  .teacher-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 12px !important; }
+  .feature-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 12px !important; }
+  .courses-layout { grid-template-columns: 220px 1fr !important; gap: 20px !important; }
+  .hero-grid { grid-template-columns: 1.1fr 0.9fr !important; gap: 24px !important; }
+  .footer-grid { gap: 20px !important; }
+
+  /* Scale hero title */
+  .hero-title { font-size: 56px !important; }
+  .page-title { font-size: 44px !important; }
+  .section-head .zh { font-size: 32px !important; }
+
+  /* Prevent card breaks */
+  .course-card, .teacher-card, .testimonial, .feature-card, .card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Force colors */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  body::before { display: none !important; }
+
+  @media print {
+    .print-page { box-shadow: none !important; margin: 0 !important; }
+  }
+
+  /* Screen preview: show pages as stacked sheets */
+  @media screen {
+    body { padding: 24px 0; }
+    .print-page {
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      margin-bottom: 24px;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+window.TWEAKS = { theme: "zhusha", font: "serif", mode: "light", density: "comfortable", hero: "ink" };
+</script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="src/data.jsx"></script>
+<script type="text/babel" src="src/icons.jsx"></script>
+<script type="text/babel" src="src/components.jsx"></script>
+<script type="text/babel" src="src/pages-home.jsx"></script>
+<script type="text/babel" src="src/pages-courses.jsx"></script>
+<script type="text/babel" src="src/pages-course-detail.jsx"></script>
+<script type="text/babel" src="src/pages-teachers.jsx"></script>
+<script type="text/babel" src="src/pages-other.jsx"></script>
+
+<script type="text/babel">
+document.documentElement.dataset.theme = 'zhusha';
+document.documentElement.dataset.font = 'serif';
+document.documentElement.dataset.mode = 'light';
+document.documentElement.dataset.density = 'comfortable';
+
+const noop = () => {};
+
+function PrintBook() {
+  const firstCourse = COURSES[0];
+  return (
+    <>
+      {/* Page 1: Home hero + features */}
+      <div className="print-page">
+        <Header page="home" setPage={noop} cartCount={0} openCart={noop} searchOpen={false} setSearchOpen={noop}/>
+        <Hero setPage={noop} style="ink"/>
+        <FeaturesSection/>
+      </div>
+
+      {/* Page 2: Featured Courses */}
+      <div className="print-page">
+        <section className="section">
+          <div className="container">
+            <div className="section-head with-bg-char">
+              <span className="bg-char">学</span>
+              <span className="section-label">精选课程</span>
+              <h2 className="zh">正在开课</h2>
+              <p className="en">Ongoing Classes</p>
+              <p>从经典诵读到文言写作，从诗词鉴赏到书法艺术，每一门课都由主讲老师亲自设计、打磨多年。</p>
+            </div>
+            <div className="course-grid">
+              {COURSES.slice(0,4).map(c => <CourseCard key={c.id} course={c} onOpen={noop} onAdd={noop}/>)}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* Page 3: Teachers */}
+      <div className="print-page">
+        <section className="section section-deep" style={{minHeight:'100%'}}>
+          <div className="container">
+            <div className="section-head with-bg-char">
+              <span className="bg-char">师</span>
+              <span className="section-label">师者之道</span>
+              <h2 className="zh">四位主讲</h2>
+              <p className="en">Four Teachers, Four Voices</p>
+              <p>他们不是讲师，是老师 —— 有自己的学问世界，也愿意把这世界分享给你。</p>
+            </div>
+            <div className="teacher-grid">
+              {TEACHERS.map(t => (
+                <div key={t.id} className="teacher-card">
+                  <div className={`teacher-avatar ${t.avatarStyle}`}>{t.avatar}</div>
+                  <div className="teacher-name">
+                    {t.name}
+                    <span className="en">{t.en}</span>
+                  </div>
+                  <div className="teacher-title-chip">{t.title}</div>
+                  <p className="teacher-bio">{t.bio}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* Page 4: Testimonials */}
+      <div className="print-page">
+        <TestimonialsSection/>
+      </div>
+
+      {/* Page 5: Course Detail sample */}
+      <div className="print-page">
+        <CourseDetailPage course={firstCourse} setPage={noop} onAdd={noop}/>
+      </div>
+
+      {/* Page 6: Courses listing */}
+      <div className="print-page">
+        <div className="page-banner">
+          <div className="bg-char">課</div>
+          <div className="container page-banner-inner">
+            <h1 className="page-title">课 <span className="brush">程</span> 目 录</h1>
+            <p className="page-subtitle">A Curated Selection of Chinese Classics</p>
+          </div>
+        </div>
+        <section className="section">
+          <div className="container">
+            <div className="course-grid">
+              {COURSES.slice(4,8).map(c => <CourseCard key={c.id} course={c} onOpen={noop} onAdd={noop}/>)}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* Page 7: About */}
+      <div className="print-page">
+        <AboutPage setPage={noop}/>
+      </div>
+
+      {/* Page 8: Sharing stories */}
+      <div className="print-page">
+        <SharingPage setPage={noop}/>
+      </div>
+
+      {/* Final page with footer */}
+      <div className="print-page">
+        <BlogPage setPage={noop}/>
+        <Footer setPage={noop}/>
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<PrintBook/>);
+
+// Auto-print after fonts + layout ready
+(async () => {
+  try { await document.fonts.ready; } catch(e) {}
+  // Wait for Babel/React to finish rendering
+  await new Promise(r => setTimeout(r, 1200));
+  window.print();
+})();
+</script>
+</body>
+</html>
